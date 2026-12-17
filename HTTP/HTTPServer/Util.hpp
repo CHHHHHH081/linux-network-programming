@@ -8,15 +8,33 @@
 class Util
 {
 public:
-    static bool ReadContentFile(const std::string filename, std::string *out)
+    static unsigned long long GetFileSize(const std::string &path)
     {
-        std::fstream fs(filename);
-        if (!fs.is_open())
+        std::ifstream file(path, std::ios::binary | std::ios::ate);
+        if (!file)
+            return 0;
+        std::streamsize size = file.tellg();
+        if (size < 0)
+            return 0;
+        return static_cast<unsigned long long>(size);
+    }
+    static bool ReadContentFile(const std::string filename, std::string &out)
+    {
+        std::ifstream file(filename, std::ios::binary);
+        if (!file)
             return false;
-        std::stringstream ss;
-        ss << fs.rdbuf();
-        *out = ss.str();
-        fs.close();
+        file.seekg(0, std::ios::end);
+        std::streamsize size = file.tellg();
+        if (size < 0)
+            return false;
+        file.seekg(0, std::ios::beg);
+        out.resize(static_cast<size_t>(size), '\0');
+        if (size > 0)
+        {
+            file.read(&out[0], size);
+            if (file.gcount() != size)
+                return false;
+        }
         return true;
     }
     static bool ReadOneline(std::string &reqstr, std::string *out, const std::string &sep)

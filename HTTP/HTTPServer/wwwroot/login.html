@@ -335,12 +335,11 @@
         <h2 class="auth-title">欢迎回来</h2>
         <p class="auth-sub">登录以继续你的创意工作</p>
 
-        <form action="#" method="POST" onsubmit="event.preventDefault(); alert('登录功能演示 — 请连接后端。');">
+        <form action="/login" method="POST">
             <div class="field">
                 <label for="email">邮箱地址</label>
                 <div class="input-icon">
-                    <input type="email" id="email" name="email" placeholder="name@company.com" required
-                        autocomplete="email">
+                    <input type="text" id="email" name="email" placeholder="name@company.com" required>
                     <i class="fas fa-envelope"></i>
                 </div>
             </div>
@@ -348,8 +347,7 @@
             <div class="field">
                 <label for="password">密码</label>
                 <div class="input-icon">
-                    <input type="password" id="password" name="password" placeholder="••••••••" required
-                        autocomplete="current-password">
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
                     <i class="fas fa-lock"></i>
                 </div>
             </div>

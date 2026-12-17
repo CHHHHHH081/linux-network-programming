@@ -57,6 +57,8 @@ namespace SocketModule
                 LOG(Loglevel::FATAL) << "socket err";
                 exit(SOCKET_ERR);
             }
+            int opt = 1;
+            setsockopt(_sockfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)); // 允许 TIME_WAIT 期间重启
             LOG(Loglevel::INFO) << "socket success";
         }
 
@@ -93,7 +95,7 @@ namespace SocketModule
                 LOG(Loglevel::WARNING) << "accept err";
                 return nullptr;
             }
-            addr->SetAddr(peer);
+            addr->SetAddr(peer, len);
             return std::make_shared<TCPSocket>(n);
         }
 
