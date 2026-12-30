@@ -5,6 +5,7 @@
 #include <string>
 #include <sstream>
 #include <cstring>
+#include <fcntl.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
 #include <sys/types.h>
@@ -36,5 +37,15 @@ public:
 
 private:
 };
+
+void SetNonBlock(int fd)
+{
+    int fl = fcntl(fd, F_GETFL, 0);
+    if (fl < 0)
+    {
+        return;
+    }
+    fcntl(fd, F_SETFL, fl | O_NONBLOCK);
+}
 
 #define CONV(addr) ((struct sockaddr *)&addr)

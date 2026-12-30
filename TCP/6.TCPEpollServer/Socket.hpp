@@ -84,18 +84,36 @@ namespace SocketModule
             LOG(Loglevel::INFO) << "listen success";
         }
 
+#define ACCEPT_DONE -1
+#define ACCEPT_INTR -2
+#define ACCEPT_ERR -3
         int AcceptOrDie(InetAddr *addr) override
         {
+            // LOG(Loglevel::DEBUG) << "accept...";
             struct sockaddr_in peer;
             socklen_t len = sizeof(peer);
-            int n = accept(_sockfd, CONV(peer), &len);
-            if (n < 0)
+            int fd = accept(_sockfd, CONV(peer), &len);
+            if (fd < 0)
             {
-                LOG(Loglevel::WARNING) << "accept err";
-                return -1;
+                if (errno == EAGAIN || errno == EWOULDBLOCK)
+                {
+                    // 没有链接了, accept完毕
+                    return ACCEPT_DONE;
+                }
+                else if (errno == EINTR)
+                {
+                    // 被中断了, 继续accept
+                    return ACCEPT_INTR;
+                }
+                else
+                {
+                    // 其他错误
+                    LOG(Loglevel::WARNING) << "accept err";
+                    return ACCEPT_ERR;
+                }
             }
             addr->SetAddr(peer);
-            return n;
+            return fd;
         }
 
         int Send(std::string &msg) override
